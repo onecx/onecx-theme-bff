@@ -12,6 +12,10 @@ app:
       read: permission on all GET requests and POST search
       write: permission on PUT, POST, PATCH requests, where objects are saved or updated
       delete: permission on all DELETE requests
+     icons:
+      read: permission on all GET requests and POST search (iconset, icons)
+      write: permission on PUT, POST, PATCH requests, where objects are saved or updated (iconset, icons)
+      delete: permission on all DELETE requests (iconset)
   keycloak:
    client:
     enabled: true
