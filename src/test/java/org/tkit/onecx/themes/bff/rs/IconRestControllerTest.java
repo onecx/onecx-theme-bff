@@ -505,4 +505,68 @@ class IconRestControllerTest extends AbstractTest {
                 .then()
                 .statusCode(Response.Status.NOT_FOUND.getStatusCode());
     }
+
+    @Test
+    void updateIcon_Without_Write_Permission_Get_Forbidden_Test() {
+        // standard USER (bob) has only read access to icons, so a write is FORBIDDEN
+        given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(USER))
+                .header(APM_HEADER_PARAM, USER)
+                .contentType(APPLICATION_JSON)
+                .body(new UpdateIconDTO())
+                .pathParam("refId", "themeName")
+                .pathParam("id", "icon-1")
+                .put("/icons/{refId}/{id}")
+                .then()
+                .statusCode(Response.Status.FORBIDDEN.getStatusCode());
+    }
+
+    @Test
+    void uploadIconSet_Without_Write_Permission_Get_Forbidden_Test() {
+        // standard USER (bob) has only read access to icons, so an upload is FORBIDDEN
+        given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(USER))
+                .header(APM_HEADER_PARAM, USER)
+                .pathParam("refId", "themeName")
+                .body(FILE)
+                .contentType(APPLICATION_JSON)
+                .post("/iconsets/{refId}")
+                .then()
+                .statusCode(Response.Status.FORBIDDEN.getStatusCode());
+    }
+
+    @Test
+    void findIconsByNamesAndRefId_With_Read_Permission_Test() {
+        // standard USER (bob) has read access to icons, so a read succeeds
+        IconListResponse iconListResponse = new IconListResponse();
+        IconCriteria criteria = new IconCriteria();
+        criteria.setNames(List.of("prime:abc"));
+
+        mockServerClient.when(request().withPath("/internal/icons/theme1").withMethod(HttpMethod.POST)
+                .withBody(JsonBody.json(criteria)))
+                .withId("mock")
+                .respond(httpRequest -> response().withStatusCode(Response.Status.OK.getStatusCode())
+                        .withContentType(MediaType.APPLICATION_JSON)
+                        .withBody(JsonBody.json(iconListResponse)));
+
+        IconCriteriaDTO criteriaDTO = new IconCriteriaDTO();
+        criteriaDTO.setNames(List.of("prime:abc"));
+        var output = given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(USER))
+                .header(APM_HEADER_PARAM, USER)
+                .contentType(APPLICATION_JSON)
+                .body(criteriaDTO)
+                .pathParam("refId", "theme1")
+                .post("/icons/{refId}")
+                .then()
+                .statusCode(Response.Status.OK.getStatusCode())
+                .contentType(APPLICATION_JSON)
+                .extract().as(IconListResponseDTO.class);
+
+        Assertions.assertNotNull(output);
+        mockServerClient.clear("mock");
+    }
 }

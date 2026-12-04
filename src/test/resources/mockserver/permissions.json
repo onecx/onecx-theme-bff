@@ -15,6 +15,11 @@
         "json": {
           "appId": "onecx-theme-bff",
           "permissions": {
+            "icons": [
+              "read",
+              "write",
+              "delete"
+            ],
             "themes": [
               "read",
               "write",
@@ -46,6 +51,9 @@
         "json": {
           "appId": "onecx-theme-bff",
           "permissions": {
+            "icons": [
+              "read"
+            ],
             "themes": [
               "read"
             ],
