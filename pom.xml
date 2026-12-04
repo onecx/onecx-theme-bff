@@ -16,8 +16,8 @@
 
     <properties>
       <!-- base service used to get svc resources -->
-      <openapi.base.url.org>https://raw.githubusercontent.com/onecx/onecx-theme-svc/main</openapi.base.url.org>
-      <openapi.base.url>http://localhost:8888</openapi.base.url>
+      <openapi.base.url>https://raw.githubusercontent.com/onecx/onecx-theme-svc/main</openapi.base.url>
+      <openapi.base.url.local>http://localhost:8888</openapi.base.url.local>
     </properties>
 
     <dependencies>
