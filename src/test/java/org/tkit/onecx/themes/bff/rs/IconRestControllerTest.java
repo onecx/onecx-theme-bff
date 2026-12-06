@@ -538,6 +538,33 @@ class IconRestControllerTest extends AbstractTest {
     }
 
     @Test
+    void getIconSetsByRefId_Without_Read_Permission_Get_Forbidden_Test() {
+        // user without any icons permission (mock "carol") is FORBIDDEN
+        given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(USER))
+                .header(APM_HEADER_PARAM, "carol")
+                .pathParam("refId", "themeName")
+                .get("/iconsets/{refId}")
+                .then()
+                .statusCode(Response.Status.FORBIDDEN.getStatusCode());
+    }
+
+    @Test
+    void findIconsByNamesAndRefId_Without_Read_Permission_Get_Forbidden_Test() {
+        given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(USER))
+                .header(APM_HEADER_PARAM, "carol")
+                .contentType(APPLICATION_JSON)
+                .body(new IconCriteriaDTO())
+                .pathParam("refId", "theme1")
+                .post("/icons/{refId}")
+                .then()
+                .statusCode(Response.Status.FORBIDDEN.getStatusCode());
+    }
+
+    @Test
     void findIconsByNamesAndRefId_With_Read_Permission_Test() {
         // standard USER (bob) has read access to icons, so a read succeeds
         IconListResponse iconListResponse = new IconListResponse();

@@ -66,5 +66,30 @@
         "contentType": "application/json"
       }
     }
+  },
+  {
+    "id": "4",
+    "httpRequest": {
+      "headers": {
+        "apm-principal-token": [
+          "carol"
+        ]
+      },
+      "path": "/v1/permissions/user/applications/onecx-theme-bff"
+    },
+    "httpResponse": {
+      "body": {
+        "type": "JSON",
+        "json": {
+          "appId": "onecx-theme-bff",
+          "permissions": {
+            "themes": [
+              "read"
+            ]
+          }
+        },
+        "contentType": "application/json"
+      }
+    }
   }
 ]
