@@ -176,9 +176,6 @@
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <!--url>
-                                https://raw.githubusercontent.com/onecx/onecx-theme-svc/main/src/main/openapi/onecx-theme-internal.yaml
-                            </url-->
                             <url>${openapi.base.url}/src/main/openapi/onecx-theme-internal.yaml</url>
                             <outputDirectory>target/tmp/openapi</outputDirectory>
                             <outputFileName>onecx-theme-svc.yaml</outputFileName>
@@ -192,9 +189,7 @@
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <url>
-                                ${openapi.base.url}/src/main/openapi/onecx-theme-exim-v1.yaml
-                            </url>
+                            <url>${openapi.base.url}/src/main/openapi/onecx-theme-exim-v1.yaml</url>
                             <outputDirectory>target/tmp/openapi</outputDirectory>
                             <outputFileName>onecx-theme-svc-exim-v1.yaml</outputFileName>
                             <skipCache>true</skipCache>
@@ -207,9 +202,7 @@
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <url>
-                                ${openapi.base.url}/src/main/openapi/onecx-image-internal.yaml
-                            </url>
+                            <url>${openapi.base.url}/src/main/openapi/onecx-image-internal.yaml</url>
                             <outputDirectory>target/tmp/openapi</outputDirectory>
                             <outputFileName>onecx-image-internal.yaml</outputFileName>
                             <skipCache>true</skipCache>
@@ -222,9 +215,7 @@
                             <goal>wget</goal>
                         </goals>
                         <configuration>
-                            <url>
-                                ${openapi.base.url}/src/main/openapi/onecx-icon-internal.yaml
-                            </url>
+                            <url>${openapi.base.url}/src/main/openapi/onecx-icon-internal.yaml</url>
                             <outputDirectory>target/tmp/openapi</outputDirectory>
                             <outputFileName>onecx-theme-icon-internal.yaml</outputFileName>
                             <skipCache>true</skipCache>
