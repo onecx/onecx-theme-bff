@@ -15,6 +15,11 @@
         "json": {
           "appId": "onecx-theme-bff",
           "permissions": {
+            "icons": [
+              "read",
+              "write",
+              "delete"
+            ],
             "themes": [
               "read",
               "write",
@@ -46,12 +51,40 @@
         "json": {
           "appId": "onecx-theme-bff",
           "permissions": {
+            "icons": [
+              "read"
+            ],
             "themes": [
               "read"
             ],
             "permissions": [
               "admin-write",
               "admin-read"
+            ]
+          }
+        },
+        "contentType": "application/json"
+      }
+    }
+  },
+  {
+    "id": "4",
+    "httpRequest": {
+      "headers": {
+        "apm-principal-token": [
+          "carol"
+        ]
+      },
+      "path": "/v1/permissions/user/applications/onecx-theme-bff"
+    },
+    "httpResponse": {
+      "body": {
+        "type": "JSON",
+        "json": {
+          "appId": "onecx-theme-bff",
+          "permissions": {
+            "themes": [
+              "read"
             ]
           }
         },
