@@ -280,7 +280,7 @@ paths:
       in: header
       required: true
       schema:
-       $ref: "#/components/schemas/MimeType"
+       $ref: '#/components/schemas/MimeType'
     - name: refId
       in: path
       required: true
@@ -519,41 +519,41 @@ paths:
        schema:
         $ref: '#/components/schemas/ProblemDetailResponse'
  /iconsets/{refId}/{prefix}:
-   delete:
-     x-onecx:
-       permissions:
-         icons:
-           - delete
-     tags:
-       - iconsInternal
-     description: Delete icon set by reference id and prefix
-     parameters:
-       - name: refId
-         in: path
-         required: true
-         schema:
-           type: string
-       - name: prefix
-         in: path
-         required: true
-         schema:
-           type: string
-     operationId: deleteIconSetByRefIdAndPrefix
-     responses:
-       "200":
-         description: Iconset not deleted, because it contains locked icons
-         content:
-           application/json:
-             schema:
-               $ref: '#/components/schemas/DeleteIconSetResponse'
-       "204":
-         description: Iconset deleted successfully
-       "400":
-         description: Bad request
-         content:
-           application/json:
-             schema:
-               $ref: '#/components/schemas/ProblemDetailResponse'
+  delete:
+   x-onecx:
+    permissions:
+     icons:
+      - delete
+   tags:
+    - iconsInternal
+   description: Delete icon set by reference id and prefix
+   parameters:
+    - name: refId
+      in: path
+      required: true
+      schema:
+       type: string
+    - name: prefix
+      in: path
+      required: true
+      schema:
+       type: string
+   operationId: deleteIconSetByRefIdAndPrefix
+   responses:
+    "200":
+     description: Iconset not deleted, because it contains locked icons
+     content:
+      application/json:
+       schema:
+        $ref: '#/components/schemas/DeleteIconSetResponse'
+    "204":
+     description: Iconset deleted successfully
+    "400":
+     description: Bad request
+     content:
+      application/json:
+       schema:
+        $ref: '#/components/schemas/ProblemDetailResponse'
 components:
  schemas:
   GetIconSetsResponse:
@@ -586,7 +586,7 @@ components:
       format: int32
   RefType:
    type: string
-   enum: [ logo, logo-small, favicon ]
+   enum: [logo,logo-small,favicon]
   MimeType:
    type: string
    enum: [ "image/x-icon", "image/svg+xml", "image/png", "image/jpg", "image/jpeg" ]
