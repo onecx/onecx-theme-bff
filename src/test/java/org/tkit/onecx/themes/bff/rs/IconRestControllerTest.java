@@ -8,7 +8,9 @@ import static org.mockserver.model.HttpRequest.request;
 import static org.mockserver.model.HttpResponse.response;
 
 import java.io.File;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import jakarta.ws.rs.HttpMethod;
@@ -141,7 +143,7 @@ class IconRestControllerTest extends AbstractTest {
         var refId = "themeName";
 
         mockServerClient
-                .when(request().withPath("/internal/iconsets/themeName")
+                .when(request().withPath("/internal/iconsets/themeName/upload")
                         .withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
@@ -167,7 +169,7 @@ class IconRestControllerTest extends AbstractTest {
                 + "\"params\":[{\"key\":\"constraint\",\"value\":\"x\"}],\"invalidParams\":[]}";
 
         mockServerClient
-                .when(request().withPath("/internal/iconsets/themeName")
+                .when(request().withPath("/internal/iconsets/themeName/upload")
                         .withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
@@ -189,6 +191,80 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(ProblemDetailResponseDTO.class);
 
         Assertions.assertEquals("ICONSET_ALREADY_EXISTS", output.getErrorCode());
+    }
+
+    @Test
+    void importIconSetByUrl_Test() {
+
+        var refId = "themeName";
+        var url = "https://example.com/mdi-iconset.json";
+
+        var iconSet = new IconSet();
+        iconSet.setRefId(refId);
+        iconSet.setPrefix("mdi");
+        iconSet.setSourceUrl(url);
+        var importDate = OffsetDateTime.parse("2026-12-11T10:00:00Z");
+        iconSet.setImportDate(importDate);
+        iconSet.setInfo(Map.of("name", "Material Design Icons", "total", 3));
+
+        var importRequest = new ImportIconSetRequest().url(url);
+        mockServerClient
+                .when(request().withPath("/internal/iconsets/themeName/import-url")
+                        .withMethod(HttpMethod.POST)
+                        .withBody(JsonBody.json(importRequest)))
+                .withPriority(100)
+                .withId(MOCK_ID)
+                .respond(httpRequest -> response().withStatusCode(OK.getStatusCode())
+                        .withContentType(MediaType.APPLICATION_JSON)
+                        .withBody(JsonBody.json(iconSet)));
+
+        var output = given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .pathParam("refId", refId)
+                .contentType(APPLICATION_JSON)
+                .body(Map.of("url", url))
+                .post("/iconsets/{refId}/import-url")
+                .then()
+                .statusCode(OK.getStatusCode())
+                .contentType(APPLICATION_JSON)
+                .extract().as(IconSetDTO.class);
+
+        Assertions.assertEquals(refId, output.getRefId());
+        Assertions.assertEquals("mdi", output.getPrefix());
+        Assertions.assertEquals(url, output.getSourceUrl());
+        Assertions.assertEquals(importDate, output.getImportDate());
+        Assertions.assertEquals("Material Design Icons", ((Map<String, ?>) output.getInfo()).get("name"));
+    }
+
+    @Test
+    void importIconSetByUrl_BadRequest_Test() {
+
+        mockServerClient
+                .when(request().withPath("/internal/iconsets/themeName/import-url")
+                        .withMethod(HttpMethod.POST))
+                .withPriority(100)
+                .withId(MOCK_ID)
+                .respond(httpRequest -> response()
+                        .withStatusCode(Response.Status.BAD_REQUEST.getStatusCode())
+                        .withContentType(MediaType.parse("application/json;charset=UTF-8"))
+                        .withBody("{\"errorCode\":\"SOURCE_URL_ALREADY_SET\"}"));
+
+        var output = given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(ADMIN))
+                .header(APM_HEADER_PARAM, ADMIN)
+                .pathParam("refId", "themeName")
+                .contentType(APPLICATION_JSON)
+                .body(Map.of("url", "https://example.com/mdi-iconset.json"))
+                .post("/iconsets/{refId}/import-url")
+                .then()
+                .statusCode(Response.Status.BAD_REQUEST.getStatusCode())
+                .contentType(APPLICATION_JSON)
+                .extract().as(ProblemDetailResponseDTO.class);
+
+        Assertions.assertEquals("SOURCE_URL_ALREADY_SET", output.getErrorCode());
     }
 
     @Test
@@ -533,6 +609,21 @@ class IconRestControllerTest extends AbstractTest {
                 .body(FILE)
                 .contentType(APPLICATION_JSON)
                 .post("/iconsets/{refId}")
+                .then()
+                .statusCode(Response.Status.FORBIDDEN.getStatusCode());
+    }
+
+    @Test
+    void importIconSetByUrl_Without_Write_Permission_Get_Forbidden_Test() {
+        // standard USER (bob) has only read access to icons, so an import is FORBIDDEN
+        given()
+                .when()
+                .auth().oauth2(keycloakClient.getAccessToken(USER))
+                .header(APM_HEADER_PARAM, USER)
+                .pathParam("refId", "themeName")
+                .body(Map.of("url", "https://example.com/mdi-iconset.json"))
+                .contentType(APPLICATION_JSON)
+                .post("/iconsets/{refId}/import-url")
                 .then()
                 .statusCode(Response.Status.FORBIDDEN.getStatusCode());
     }

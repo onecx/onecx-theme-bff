@@ -518,6 +518,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetailResponse'
+  /iconsets/{refId}/import-url:
+    post:
+      x-onecx:
+        permissions:
+          icons:
+            - write
+      tags:
+        - iconsInternal
+      description: Import an icon set from the given url, fails if the icon set is already imported from a url
+      parameters:
+        - name: refId
+          in: path
+          required: true
+          schema:
+            type: string
+      operationId: importIconSetByUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportIconSetRequest'
+      responses:
+        '200':
+          description: Icon set imported successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IconSet'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetailResponse'
   /iconsets/{refId}/{prefix}:
     delete:
       x-onecx:
@@ -584,6 +619,14 @@ components:
         iconCount:
           type: integer
           format: int32
+        sourceUrl:
+          type: string
+        importDate:
+          type: string
+          format: date-time
+        info:
+          type: object
+          description: The "info" part of the imported iconset data in JSON format
     RefType:
       type: string
       enum: [logo, logo-small, favicon]
@@ -606,6 +649,13 @@ components:
           type: string
         resource:
           $ref: '#/components/schemas/IconSet'
+    ImportIconSetRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
     IconCriteria:
       type: object
       properties:

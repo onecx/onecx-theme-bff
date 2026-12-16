@@ -16,8 +16,11 @@ import gen.org.tkit.onecx.theme.bff.clients.api.IconsInternalApi;
 import gen.org.tkit.onecx.theme.bff.clients.model.DeleteIconSetResponse;
 import gen.org.tkit.onecx.theme.bff.clients.model.GetIconSetsResponse;
 import gen.org.tkit.onecx.theme.bff.clients.model.IconListResponse;
+import gen.org.tkit.onecx.theme.bff.clients.model.IconSet;
+import gen.org.tkit.onecx.theme.bff.clients.model.ImportIconSetRequest;
 import gen.org.tkit.onecx.theme.bff.rs.internal.IconsInternalApiService;
 import gen.org.tkit.onecx.theme.bff.rs.internal.model.IconCriteriaDTO;
+import gen.org.tkit.onecx.theme.bff.rs.internal.model.ImportIconSetRequestDTO;
 import gen.org.tkit.onecx.theme.bff.rs.internal.model.UpdateIconDTO;
 
 @ApplicationScoped
@@ -61,6 +64,18 @@ public class IconRestController implements IconsInternalApiService {
 
             var mappedIconList = iconMapper.map(response.readEntity(IconListResponse.class));
             return Response.status(response.getStatus()).entity(mappedIconList).build();
+        }
+    }
+
+    @Override
+    public Response importIconSetByUrl(String refId, ImportIconSetRequestDTO importIconSetRequestDTO) {
+        try (Response response = iconsApi.importIconSetByUrl(refId, new ImportIconSetRequest()
+                .url(importIconSetRequestDTO.getUrl()))) {
+            if (response.getStatus() == Response.Status.OK.getStatusCode()) {
+                var iconSet = iconMapper.map(response.readEntity(IconSet.class));
+                return Response.ok(iconSet).build();
+            }
+            return Response.status(response.getStatus()).build();
         }
     }
 
