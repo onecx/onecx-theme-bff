@@ -9,6 +9,7 @@ import static org.mockserver.model.HttpResponse.response;
 
 import java.io.File;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import jakarta.ws.rs.HttpMethod;
@@ -36,7 +37,9 @@ class IconRestControllerTest extends AbstractTest {
     KeycloakTestClient keycloakClient = new KeycloakTestClient();
 
     private static final File FILE = new File(
-            Objects.requireNonNull(ImageRestControllerTest.class.getResource("/iconsets/mdi-test-iconset.json")).getFile());
+            Objects.requireNonNull(
+                    ImageRestControllerTest.class.getResource("/iconsets/mdi-test-iconset.json"))
+                    .getFile());
 
     @InjectMockServerClient
     MockServerClient mockServerClient;
@@ -48,7 +51,7 @@ class IconRestControllerTest extends AbstractTest {
         try {
             mockServerClient.clear(MOCK_ID);
         } catch (Exception _) {
-            //  mockId not existing
+            // mockId not existing
         }
     }
 
@@ -118,7 +121,8 @@ class IconRestControllerTest extends AbstractTest {
         mockServerClient.when(request().withPath("/internal/icons/theme1").withMethod(HttpMethod.POST)
                 .withBody(JsonBody.json(criteria)))
                 .withId("mock")
-                .respond(httpRequest -> response().withStatusCode(Response.Status.BAD_REQUEST.getStatusCode()));
+                .respond(httpRequest -> response()
+                        .withStatusCode(Response.Status.BAD_REQUEST.getStatusCode()));
         IconCriteriaDTO criteriaDTO = new IconCriteriaDTO();
         criteriaDTO.setNames(List.of("prime:abc", "prime:def"));
         given()
@@ -171,7 +175,8 @@ class IconRestControllerTest extends AbstractTest {
                         .withMethod(HttpMethod.POST))
                 .withPriority(100)
                 .withId(MOCK_ID)
-                .respond(httpRequest -> response().withStatusCode(Response.Status.BAD_REQUEST.getStatusCode())
+                .respond(httpRequest -> response()
+                        .withStatusCode(Response.Status.BAD_REQUEST.getStatusCode())
                         .withContentType(MediaType.parse("application/json;charset=UTF-8"))
                         .withBody(problemDetailJson));
 
@@ -199,6 +204,7 @@ class IconRestControllerTest extends AbstractTest {
         GetIconSetsResponse response = new GetIconSetsResponse();
         IconSet iconSet = new IconSet();
         iconSet.setPrefix("mdi");
+        iconSet.setInfo(Map.of("name", "Material Design Icons", "total", 3));
         response.setIconSets(List.of(iconSet));
 
         mockServerClient
@@ -222,6 +228,8 @@ class IconRestControllerTest extends AbstractTest {
                 .extract().as(GetIconSetsResponseDTO.class);
 
         Assertions.assertEquals(response.getIconSets().size(), output.getIconSets().size());
+        Assertions.assertEquals("Material Design Icons",
+                ((Map<?, ?>) output.getIconSets().get(0).getInfo()).get("name"));
     }
 
     @Test
@@ -341,7 +349,8 @@ class IconRestControllerTest extends AbstractTest {
                 .when(request().withPath("/internal/icons/themeName/icon-1").withMethod(HttpMethod.PUT))
                 .withPriority(100)
                 .withId(MOCK_ID)
-                .respond(httpRequest -> response().withStatusCode(Response.Status.BAD_REQUEST.getStatusCode())
+                .respond(httpRequest -> response()
+                        .withStatusCode(Response.Status.BAD_REQUEST.getStatusCode())
                         .withContentType(MediaType.APPLICATION_JSON)
                         .withBody(JsonBody.json(problemDetail)));
 
@@ -448,10 +457,12 @@ class IconRestControllerTest extends AbstractTest {
     void updateIcon_notFound_Test() {
 
         mockServerClient
-                .when(request().withPath("/internal/icons/themeName/unknown").withMethod(HttpMethod.PUT))
+                .when(request().withPath("/internal/icons/themeName/unknown")
+                        .withMethod(HttpMethod.PUT))
                 .withPriority(100)
                 .withId(MOCK_ID)
-                .respond(httpRequest -> response().withStatusCode(Response.Status.NOT_FOUND.getStatusCode()));
+                .respond(httpRequest -> response()
+                        .withStatusCode(Response.Status.NOT_FOUND.getStatusCode()));
 
         given()
                 .when()
@@ -470,7 +481,8 @@ class IconRestControllerTest extends AbstractTest {
     void deleteIcon_Test() {
 
         mockServerClient
-                .when(request().withPath("/internal/icons/themeName/icon-1").withMethod(HttpMethod.DELETE))
+                .when(request().withPath("/internal/icons/themeName/icon-1")
+                        .withMethod(HttpMethod.DELETE))
                 .withPriority(100)
                 .withId(MOCK_ID)
                 .respond(httpRequest -> response().withStatusCode(NO_CONTENT.getStatusCode()));
@@ -490,10 +502,12 @@ class IconRestControllerTest extends AbstractTest {
     void deleteIcon_notFound_Test() {
 
         mockServerClient
-                .when(request().withPath("/internal/icons/themeName/unknown").withMethod(HttpMethod.DELETE))
+                .when(request().withPath("/internal/icons/themeName/unknown")
+                        .withMethod(HttpMethod.DELETE))
                 .withPriority(100)
                 .withId(MOCK_ID)
-                .respond(httpRequest -> response().withStatusCode(Response.Status.NOT_FOUND.getStatusCode()));
+                .respond(httpRequest -> response()
+                        .withStatusCode(Response.Status.NOT_FOUND.getStatusCode()));
 
         given()
                 .when()
